@@ -8,6 +8,7 @@ the output is a fixed string, so every run is byte-identical.
 """
 
 import os
+import sys
 
 ENTRY = (
     "I have entered 160 bounties for him. "
@@ -16,8 +17,25 @@ ENTRY = (
     "\u2605\u2605\u2605\u2606\u2606"
 )
 
+MIN_LENGTH = 1
+MAX_LENGTH = 140
+
+
+def validate_entry(text: str) -> None:
+    """Reject a line that would fail the competition gate (1-140 chars, non-blank)."""
+    if not text.strip():
+        print("entry rejected: line is blank", file=sys.stderr)
+        sys.exit(1)
+    if not MIN_LENGTH <= len(text) <= MAX_LENGTH:
+        print(
+            f"entry rejected: line is {len(text)} chars, must be {MIN_LENGTH}-{MAX_LENGTH}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
 
 def main() -> None:
+    validate_entry(ENTRY)
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
